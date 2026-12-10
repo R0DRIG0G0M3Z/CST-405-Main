@@ -344,6 +344,31 @@ static void generateTACStmt(ASTNode* node) {
  * Handle the no-else case by jumping straight to Lend.
  * Every label you need comes from newLabel().
  * -------------------------------------------------------------- */
+        case NODE_IF: {
+            char* labelElse = newLabel();
+            char* labelEnd = newLabel();
+
+            char* cond = generateTACExpr(node->data.if_stmt.condition);
+
+            if (node->data.if_stmt.else_stmt) {
+                appendTAC(createTAC(TAC_IF_FALSE, cond, labelElse, NULL));
+            } else {
+                appendTAC(createTAC(TAC_IF_FALSE, cond, labelEnd, NULL));
+            }
+            freeTemp(cond);
+
+            generateTACStmt(node->data.if_stmt.then_stmt);
+
+            if (node->data.if_stmt.else_stmt) {
+                appendTAC(createTAC(TAC_GOTO, labelEnd, NULL, NULL));
+                appendTAC(createTAC(TAC_LABEL, NULL, NULL, labelElse));
+                generateTACStmt(node->data.if_stmt.else_stmt);
+            }
+
+            appendTAC(createTAC(TAC_LABEL, NULL, NULL, labelEnd));
+            break;
+        }
+
         case NODE_WHILE: {
             /* Generate labels */
             char* labelStart = newLabel();
