@@ -1,0 +1,28 @@
+int checkValue(int x) {
+    if (x > 5) {
+        print(x);
+    }
+    return x;
+}
+
+int countUp(int n) {
+    int i;
+    i = 0;
+
+    while (i < n) {
+        print(i);
+        i = i + 1;
+    }
+
+    return i;
+}
+
+int main() {
+    int a;
+    int b;
+
+    a = checkValue(8);
+    b = countUp(3);
+
+    return 0;
+}
