@@ -164,6 +164,16 @@ ASTNode* createReturn(ASTNode* expr) {
  * createIf: allocate a NODE_IF and store condition, then-branch and
  * else-branch (NULL when the source had no `else`).
  * -------------------------------------------------------------- */
+ASTNode* createIf(ASTNode* condition, ASTNode* then_stmt, ASTNode* else_stmt) {
+    ASTNode* node = malloc(sizeof(ASTNode));
+    node->type = NODE_IF;
+    node->lineno = yylineno;
+    node->data.if_stmt.condition = condition;
+    node->data.if_stmt.then_stmt = then_stmt;
+    node->data.if_stmt.else_stmt = else_stmt;
+    return node;
+}
+
 /* Create a while loop node */
 ASTNode* createWhile(ASTNode* condition, ASTNode* body) {
     ASTNode* node = malloc(sizeof(ASTNode));
@@ -347,6 +357,21 @@ void printAST(ASTNode* node, int level) {
  * Print a NODE_IF: label it, then recurse into condition, then-branch
  * and (if present) else-branch, each indented one level deeper.
  * -------------------------------------------------------------- */
+        case NODE_IF:
+            printf("IF\n");
+            for (int i = 0; i < level + 1; i++) printf("  ");
+            printf("CONDITION:\n");
+            printAST(node->data.if_stmt.condition, level + 2);
+            for (int i = 0; i < level + 1; i++) printf("  ");
+            printf("THEN:\n");
+            printAST(node->data.if_stmt.then_stmt, level + 2);
+            if (node->data.if_stmt.else_stmt) {
+                for (int i = 0; i < level + 1; i++) printf("  ");
+                printf("ELSE:\n");
+                printAST(node->data.if_stmt.else_stmt, level + 2);
+            }
+            break;
+
         case NODE_WHILE:
             printf("WHILE\n");
             for (int i = 0; i < level + 1; i++) printf("  ");
