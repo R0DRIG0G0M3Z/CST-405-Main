@@ -300,10 +300,10 @@ return_stmt:
  * -------------------------------------------------------------- */
 if_stmt:
     IF '(' expr ')' stmt %prec LOWER_THAN_ELSE {
-        $ = createIf($3, $5, NULL);
+        $$ = createIf($3, $5, NULL);
     }
     | IF '(' expr ')' stmt ELSE stmt {
-        $ = createIf($3, $5, $7);
+        $$ = createIf($3, $5, $7);
     }
     ;
 
