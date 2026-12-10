@@ -540,6 +540,15 @@ static void checkStmt(ASTNode* node) {
  * needs all three children visited, which is the point: analysis
  * recurses over structure, and new structure means new recursion.
  * -------------------------------------------------------------- */
+        case NODE_IF:
+            trace("  ✓ Checking if statement at line %d\n", node->lineno);
+            checkExpr(node->data.if_stmt.condition);
+            checkStmt(node->data.if_stmt.then_stmt);
+            if (node->data.if_stmt.else_stmt) {
+                checkStmt(node->data.if_stmt.else_stmt);
+            }
+            break;
+
         case NODE_WHILE:
             trace("  ✓ Checking while loop at line %d\n", node->lineno);
 
