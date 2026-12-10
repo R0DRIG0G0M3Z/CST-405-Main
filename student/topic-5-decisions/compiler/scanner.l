@@ -60,6 +60,8 @@
      * Return the IF and ELSE tokens for the `if` and `else` keywords.
      * One line each, exactly like the `int` and `print` rules above.
      * -------------------------------------------------------------- */
+"if"            { return IF; }
+"else"          { return ELSE; }
 "while"         { return WHILE; }
 "for"           { return FOR; }
     /* --------------------------------------------------------------
