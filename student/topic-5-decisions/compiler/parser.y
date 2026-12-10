@@ -71,10 +71,11 @@ ASTNode* root = NULL;
 %token RETURN
 %token WHILE FOR BREAK
 %token LE GE EQ NE
+%token IF ELSE
 /* --------------------------------------------------------------
  * TODO (Topic 5)
- * Declare the decision keywords and logical operators:
- *   IF ELSE SWITCH CASE DEFAULT AND OR
+ * Remaining decision keywords and logical operators for Project 5:
+ *   SWITCH CASE DEFAULT AND OR
  * -------------------------------------------------------------- */
 
 /* NON-TERMINAL TYPES */
@@ -82,6 +83,7 @@ ASTNode* root = NULL;
 %type <node> decl_or_func_list decl_or_func func_def params param_list param
 %type <node> return_stmt block func_call arg_list args
 %type <node> while_stmt for_stmt for_init for_cond for_update break_stmt
+%type <node> if_stmt
 /* --------------------------------------------------------------
  * TODO (Topic 5)
  * Add the decision non-terminals: if_stmt switch_stmt case_list
@@ -112,6 +114,8 @@ ASTNode* root = NULL;
  * Ask yourself why OR must be listed BEFORE AND, and what would break
  * if ELSE were listed before LOWER_THAN_ELSE.
  * -------------------------------------------------------------- */
+%nonassoc LOWER_THAN_ELSE
+%nonassoc ELSE
 %left EQ NE
 %left '<' '>' LE GE
 %left '+' '-'
@@ -220,6 +224,7 @@ stmt:
  * TODO (Topic 5)
  * Add the decision statements: if_stmt and switch_stmt.
  * -------------------------------------------------------------- */
+    | if_stmt
     | block
     | func_call ';' { $$ = $1; }
     ;
@@ -293,6 +298,14 @@ return_stmt:
  * attach a trailing `else` to the NEAREST `if`.  Build it once without
  * the marker and read the conflict report — that report is the lesson.
  * -------------------------------------------------------------- */
+if_stmt:
+    IF '(' expr ')' stmt %prec LOWER_THAN_ELSE {
+        $ = createIf($3, $5, NULL);
+    }
+    | IF '(' expr ')' stmt ELSE stmt {
+        $ = createIf($3, $5, $7);
+    }
+    ;
 
 /* WHILE LOOP */
 while_stmt:
