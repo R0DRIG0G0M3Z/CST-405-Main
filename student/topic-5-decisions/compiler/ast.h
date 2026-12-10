@@ -49,6 +49,7 @@ typedef enum {
     NODE_BLOCK,       /* Block statement { ... } */
     NODE_ARRAY_DECL,  /* Array declaration (e.g., int arr[10] or int arr[]) */
     NODE_ARRAY_INDEX, /* Array indexing (e.g., arr[i]) */
+    NODE_IF,          /* If statement */
 /* --------------------------------------------------------------
  * TODO (Topic 5)
  * Add the decision node kinds:
@@ -142,6 +143,12 @@ typedef struct ASTNode {
  * A NODE_IF needs three children: condition, then-branch, else-branch.
  * else_stmt is NULL when the source had no `else`.
  * -------------------------------------------------------------- */
+        struct {
+            struct ASTNode* condition;
+            struct ASTNode* then_stmt;
+            struct ASTNode* else_stmt;
+        } if_stmt;
+
         /* While loop (NODE_WHILE) */
         struct {
             struct ASTNode* condition;  /* Loop condition */
@@ -221,6 +228,7 @@ ASTNode* createBlock(ASTNode* stmt_list);                       /* Create block 
 ASTNode* createWhile(ASTNode* condition, ASTNode* body);
 ASTNode* createFor(ASTNode* init, ASTNode* condition, ASTNode* update, ASTNode* body);
 ASTNode* createBreak(void);
+ASTNode* createIf(ASTNode* condition, ASTNode* then_stmt, ASTNode* else_stmt);
 /* --------------------------------------------------------------
  * TODO (Topic 5)
  * Declare the constructors for the decision nodes:
