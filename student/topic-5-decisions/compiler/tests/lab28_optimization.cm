@@ -1,6 +1,7 @@
 int checkValue(int x) {
     int limit;
     limit = 2 + 3;
+    limit = limit + 0;
 
     if (x > limit) {
         print(x);
