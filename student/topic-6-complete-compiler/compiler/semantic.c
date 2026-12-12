@@ -855,12 +855,33 @@ static void checkStmt(ASTNode* node) {
 static void checkStmtList(ASTNode* node) {
     if (!node) return;
 
-    if (node->type == NODE_STMT_LIST) {
-        checkStmt(node->data.stmtlist.stmt);
-        checkStmtList(node->data.stmtlist.next);
-    } else {
-        checkStmt(node);
+    /* Topic 6 benchmarks can contain thousands of statements.  The grammar
+     * builds statement lists as a deep left-recursive tree, so walking that
+     * tree recursively can overflow the C call stack.  Use an explicit heap
+     * stack instead while preserving source order. */
+    size_t cap = 256, top = 0;
+    ASTNode** stack = malloc(cap * sizeof(ASTNode*));
+    if (!stack) { fprintf(stderr, "semantic: out of memory\n"); exit(1); }
+
+    stack[top++] = node;
+    while (top) {
+        ASTNode* cur = stack[--top];
+        if (!cur) continue;
+
+        if (cur->type == NODE_STMT_LIST) {
+            if (top + 2 > cap) {
+                cap *= 2;
+                ASTNode** grown = realloc(stack, cap * sizeof(ASTNode*));
+                if (!grown) { free(stack); fprintf(stderr, "semantic: out of memory\n"); exit(1); }
+                stack = grown;
+            }
+            stack[top++] = cur->data.stmtlist.next;
+            stack[top++] = cur->data.stmtlist.stmt;
+        } else {
+            checkStmt(cur);
+        }
     }
+    free(stack);
 }
 
 /* Recursively add parameters to function scope */
