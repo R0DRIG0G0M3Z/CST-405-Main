@@ -273,12 +273,32 @@ char* generateTACExpr(ASTNode* node) {
 static void generateTACStmtList(ASTNode* node) {
     if (!node) return;
 
-    if (node->type == NODE_STMT_LIST) {
-        generateTACStmt(node->data.stmtlist.stmt);
-        generateTACStmtList(node->data.stmtlist.next);
-    } else {
-        generateTACStmt(node);
+    /* Large Topic 6 benchmarks create very deep left-recursive statement
+     * lists.  Walk them with an explicit heap stack so benchmark size is not
+     * limited by the process call stack. */
+    size_t cap = 256, top = 0;
+    ASTNode** stack = malloc(cap * sizeof(ASTNode*));
+    if (!stack) { fprintf(stderr, "tac: out of memory\n"); exit(1); }
+
+    stack[top++] = node;
+    while (top) {
+        ASTNode* cur = stack[--top];
+        if (!cur) continue;
+
+        if (cur->type == NODE_STMT_LIST) {
+            if (top + 2 > cap) {
+                cap *= 2;
+                ASTNode** grown = realloc(stack, cap * sizeof(ASTNode*));
+                if (!grown) { free(stack); fprintf(stderr, "tac: out of memory\n"); exit(1); }
+                stack = grown;
+            }
+            stack[top++] = cur->data.stmtlist.next;
+            stack[top++] = cur->data.stmtlist.stmt;
+        } else {
+            generateTACStmt(cur);
+        }
     }
+    free(stack);
 }
 
 /* Generate TAC for a statement */
