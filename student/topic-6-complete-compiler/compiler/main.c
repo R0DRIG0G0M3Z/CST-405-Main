@@ -34,10 +34,10 @@
  * the work of fixing it.
  *
  * USAGE
- *   ./minicompiler <input.c> <output.s> [-q]
+ *   ./minicompiler <input.c> <output.s> [-q] [-O0]
  *
- *   -q   quiet: print only errors and the final summary.  Use this once the
- *        trace stops being useful and you just want the assembly.
+ *   -q   quiet: print only errors and the final summary.
+ *   -O0  generate MIPS from unoptimized TAC (benchmark baseline).
  *
  * SIDE OUTPUTS (named after <output.s>)
  *   output.tac            the intermediate code before optimization
@@ -57,6 +57,7 @@ extern FILE* yyin;
 extern ASTNode* root;
 
 int quiet = 0;   /* Set by -q; consulted by the banner helpers below */
+static int noOptimizeOutput = 0;  /* -O0: generate assembly from unoptimized TAC */
 
 /* --------------------------------------------------------------------------
  * Phase timing.  Topic 4 asks you to quantify what optimization buys; Topic 6
@@ -101,8 +102,10 @@ int main(int argc, char* argv[]) {
         printf("Example: ./minicompiler test.c test.s\n");
         return 1;
     }
-    for (int i = 3; i < argc; i++)
+    for (int i = 3; i < argc; i++) {
         if (strcmp(argv[i], "-q") == 0) quiet = 1;
+        if (strcmp(argv[i], "-O0") == 0) noOptimizeOutput = 1;
+    }
 
     yyin = fopen(argv[1], "r");
     if (!yyin) {
@@ -185,7 +188,10 @@ int main(int argc, char* argv[]) {
 
     /* ---------------- PHASE 6: MIPS code generation ------------------------ */
     beginPhase(5);
-    generateMIPSFromTAC(argv[2]);
+    if (noOptimizeOutput)
+        generateMIPSFromTACList(argv[2], getUnoptimizedTAC());
+    else
+        generateMIPSFromTAC(argv[2]);
     endPhase(5);
 
     double totalMs = 1000.0 * (double)(clock() - totalStart) / CLOCKS_PER_SEC;
