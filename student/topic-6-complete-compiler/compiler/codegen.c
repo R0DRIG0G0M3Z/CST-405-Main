@@ -694,3 +694,8 @@ void generateMIPSFromTACList(const char* filename, TACList* tac) {
 
     fclose(out);
 }
+
+
+void generateMIPSFromTAC(const char* filename) {
+    generateMIPSFromTACList(filename, getOptimizedTAC());
+}
