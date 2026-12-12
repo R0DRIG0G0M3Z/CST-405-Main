@@ -453,13 +453,12 @@ static void emitDataSection(TACInstr* head) {
     fprintf(out, "\n.text\n.globl main\n");
 }
 
-void generateMIPSFromTAC(const char* filename) {
+void generateMIPSFromTACList(const char* filename, TACList* tac) {
     out = fopen(filename, "w");
     if (!out) { fprintf(stderr, "Cannot open output file %s\n", filename); exit(1); }
 
     initRegAlloc();
 
-    TACList* tac = getOptimizedTAC();
     if (!tac || !tac->head) {
         fprintf(stderr, "Error: no TAC to translate\n");
         fclose(out);
