@@ -96,7 +96,10 @@ typedef struct {
 void initRegAlloc(void);
 void printRegAllocStats(void);
 
-/* The one entry point: translate the optimized TAC into a MIPS .s file. */
+/* Translate TAC into a MIPS .s file.
+ * generateMIPSFromTAC keeps the normal optimized path.
+ * generateMIPSFromTACList is used by Topic 6 benchmarking for an -O0 baseline. */
 void generateMIPSFromTAC(const char* filename);
+void generateMIPSFromTACList(const char* filename, TACList* tac);
 
 #endif
